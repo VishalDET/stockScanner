@@ -1,0 +1,7 @@
+{
+  "name": "Punya Stock",
+  "description": "Intelligent fashion inventory management system featuring AI-powered barcode scanning and product recognition.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
