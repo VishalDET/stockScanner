@@ -1,8 +1,11 @@
+/// <reference types="vite/client" />
 import { db } from '../firebaseConfig';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, getDoc, writeBatch } from 'firebase/firestore';
 import { Product, ApiProduct, ApiResponse } from '../types';
 
 const API_BASE_URL = 'https://punyaethnic.com/api/api/StockInward';
+const isDev = import.meta.env.DEV;
+const BASE = isDev ? '/api' : API_BASE_URL;
 
 const COLLECTION_NAME = 'products';
 
@@ -77,12 +80,12 @@ export const getInventoryFromApi = async (
   categoryFilter?: string
 ): Promise<Product[]> => {
   try {
-    let url = `/api/GetStockAll?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    let url = `${BASE}/GetStockAll?pageNumber=${pageNumber}&pageSize=${pageSize}`;
 
     if (barcodeFilter === 'without') {
-      url = `/api/SearchStock?barcodeFilter=without&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+      url = `${BASE}/SearchStock?barcodeFilter=without&pageNumber=${pageNumber}&pageSize=${pageSize}`;
     } else if (categoryFilter) {
-      url = `/api/SearchStock?brandCategory=${encodeURIComponent(categoryFilter)}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+      url = `${BASE}/SearchStock?brandCategory=${encodeURIComponent(categoryFilter)}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
     }
 
     console.log("API URL:", url);
@@ -103,7 +106,7 @@ export const getInventoryFromApi = async (
 
 export const getBrandCategories = async (): Promise<string[]> => {
   try {
-    const url = `/api/GetBrandCategories`;
+    const url = `${BASE}/GetBrandCategories`;
     console.log("API URL (Categories):", url);
     const response = await fetch(url);
     if (!response.ok) {
@@ -122,7 +125,7 @@ export const getBrandCategories = async (): Promise<string[]> => {
 
 export const getProductByIdFromApi = async (sno: string): Promise<Product | null> => {
   try {
-    const url = `/api/GetStockById?sno=${sno}`;
+    const url = `${BASE}/GetStockById?sno=${sno}`;
     console.log("API URL (ById):", url);
     const response = await fetch(url);
     if (!response.ok) {
@@ -188,7 +191,7 @@ export const updateStockQuantity = async (product: Product, change: number): Pro
       color: product.color
     };
 
-    const url = `/api/UpdateStock`;
+    const url = `${BASE}/UpdateStock`;
     console.log("API URL (UpdateStock):", url);
     console.log("UpdateStock Payload:", JSON.stringify(payload, null, 2));
     const response = await fetch(url, {
@@ -241,7 +244,7 @@ export const updateQuantity = async (barcode: string, change: number): Promise<P
 
 export const scanBarcode = async (barcode: string): Promise<{ success: boolean; product?: Product; message: string }> => {
   try {
-    const url = `/api/ScanBarcode?barcode=${encodeURIComponent(barcode)}`;
+    const url = `${BASE}/ScanBarcode?barcode=${encodeURIComponent(barcode)}`;
     console.log("API URL (ScanBarcode):", url);
     const response = await fetch(url, {
       method: 'POST',
@@ -303,7 +306,7 @@ export const findProductByBarcode = async (barcode: string): Promise<Product | u
 
 export const deleteProduct = async (id: string): Promise<void> => {
   try {
-    const url = `/api/DeleteStock?sno=${id}`;
+    const url = `${BASE}/DeleteStock?sno=${id}`;
     console.log("API URL (DeleteStock):", url);
     const response = await fetch(url, {
       method: 'DELETE',
